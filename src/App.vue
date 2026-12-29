@@ -52,14 +52,15 @@
           <article class="procedure-card">
             <div class="proc-image-wrapper">
               <img
-                src="https://images.unsplash.com/photo-1534641289555-15f81c8c2585?auto=format&fit=crop&w=400&q=80"
+                :src="pickupImage"
                 alt="Retiro a domicilio"
                 loading="lazy"
+                @error="handlePickupImageError"
               />
               <span class="step-number">2</span>
             </div>
             <h4>2. Retiramos</h4>
-            <p>Buscamos la prenda en tu domicilio o la dejas en nuestro punto.</p>
+            <p>Retiramos y despachamos de 16:00 a 22:00 hrs, con recargo fijo de $2.500 CLP. También puedes dejarla en nuestro punto.</p>
           </article>
 
           <article class="procedure-card">
@@ -255,7 +256,7 @@
       <div v-if="cartCount > 0" class="floating-cart-bar">
         <div class="cart-info">
           <span>{{ cartCount }} {{ cartCount === 1 ? 'servicio' : 'servicios' }}</span>
-          <strong>Total: ${{ cartTotal.toLocaleString('es-CL') }}</strong>
+          <strong>Subtotal: ${{ cartTotal.toLocaleString('es-CL') }}</strong>
         </div>
         <button type="button" class="btn-continue" @click="currentStep = 'checkout'">
           Configurar Entrega ➔
@@ -284,8 +285,16 @@
           </div>
         </div>
         <div class="cart-total-row">
-          <span>Total Estimado Base:</span>
+          <span>Subtotal:</span>
           <strong>${{ cartTotal.toLocaleString('es-CL') }}</strong>
+        </div>
+        <div class="cart-total-row">
+          <span>Retiro/despacho:</span>
+          <strong>${{ deliveryCharge.toLocaleString('es-CL') }}</strong>
+        </div>
+        <div class="cart-total-row">
+          <span>Total estimado:</span>
+          <strong>${{ orderTotal.toLocaleString('es-CL') }}</strong>
         </div>
       </div>
 
@@ -299,7 +308,7 @@
             :class="{ active: deliveryMethod === 'domicilio' }"
             @click="deliveryMethod = 'domicilio'"
           >
-            🛵 Retiro a Domicilio
+            🛵 Retiro a Domicilio (+$2.500)
           </button>
           <button
             type="button"
@@ -309,26 +318,9 @@
             🏪 Dejar en Tienda
           </button>
         </div>
-      </div>
-
-      <div class="form-section">
-        <h3>2. Tipo de Atención</h3>
-        <div class="options-grid vertical">
-          <button
-            type="button"
-            :class="{ active: serviceType === 'estandar' }"
-            @click="serviceType = 'estandar'"
-          >
-            ⚡ Envío Directo (Prenda ya marcada por mí en casa)
-          </button>
-          <button
-            type="button"
-            :class="{ active: serviceType === 'presencial' }"
-            @click="serviceType = 'presencial'"
-          >
-            🪡 Necesito Asesoría Presencial de la Modista
-          </button>
-        </div>
+        <p class="delivery-note">
+          El retiro y despacho a domicilio se coordina entre 16:00 y 22:00 hrs e incluye un recargo fijo de $2.500 CLP.
+        </p>
       </div>
 
       <button
@@ -384,6 +376,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue';
 import AdminModal from './components/AdminModal.vue';
+import pickupImage from './assets/pickup.svg?no-inline';
 import { CATEGORIES, DEFAULT_SERVICES } from './data/services';
 import type { ServiceItem } from './types/catalog';
 
@@ -400,6 +393,17 @@ interface FaqItem {
 
 const STORAGE_KEY = 'app_prices';
 const phoneNumber = import.meta.env.VITE_WHATSAPP_PHONE || '56973489845';
+const deliveryFee = 2500;
+const pickupImageFallback = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240"><defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#f2eadf"/><stop offset="1" stop-color="#d9c8b3"/></linearGradient><linearGradient id="bag"><stop stop-color="#c5ad91"/><stop offset=".5" stop-color="#e0ceb7"/><stop offset="1" stop-color="#b99f82"/></linearGradient></defs><rect width="400" height="240" fill="url(#bg)"/><path d="M0 177c86-16 196-12 400 4v59H0z" fill="#d5c4af"/><path d="M132 91c14-35 33-49 57-49s43 14 57 49" fill="none" stroke="#8a725b" stroke-width="7" stroke-linecap="round"/><path d="M117 84h144l-10 112H127z" fill="url(#bag)"/><path d="M145 87c8-20 21-31 38-31s30 11 38 31" fill="none" stroke="#e8dccb" stroke-width="5"/><path d="M147 87c-8 16-11 27-9 37 2 10 10 11 18 2l18-21 27 43c7 11 17 10 19-1 2-9-5-26-17-44l-9-15z" fill="#eee7dc"/></svg>'
+)}`;
+
+const handlePickupImageError = (event: Event) => {
+  const image = event.currentTarget;
+  if (!(image instanceof HTMLImageElement)) return;
+  image.onerror = null;
+  image.src = pickupImageFallback;
+};
 
 const savedTheme = localStorage.getItem('app_theme');
 const currentTheme = ref<'theme-silver' | 'theme-gold'>(
@@ -455,7 +459,7 @@ const faqs = ref<FaqItem[]>([
   },
   {
     question: '¿Cómo funciona el retiro y la entrega a domicilio?',
-    answer: 'Coordinamos un bloque horario, retiramos en puerta o conserjería y devolvemos tu prenda terminada.',
+    answer: 'Coordinamos el retiro y despacho a domicilio entre 16:00 y 22:00 hrs, con un recargo fijo de $2.500 CLP. Retiramos en puerta o conserjería y devolvemos tu prenda terminada.',
     isOpen: false
   },
   {
@@ -482,6 +486,8 @@ const filteredServices = computed(() => {
 
 const cartCount = computed(() => cart.value.reduce((sum, e) => sum + e.qty, 0));
 const cartTotal = computed(() => cart.value.reduce((sum, e) => sum + e.item.price * e.qty, 0));
+const deliveryCharge = computed(() => deliveryMethod.value === 'domicilio' ? deliveryFee : 0);
+const orderTotal = computed(() => cartTotal.value + deliveryCharge.value);
 const isAdded = (id: string) => cart.value.some(e => e.item.id === id);
 
 const toggleCart = (service: ServiceItem) => {
@@ -514,7 +520,6 @@ const toggleFaq = (index: number) => {
 };
 
 const deliveryMethod = ref<'domicilio' | 'tienda'>('domicilio');
-const serviceType = ref<'estandar' | 'presencial'>('estandar');
 
 const supportWhatsAppUrl = computed(() => {
   const text = 'Hola! Me gustaría recibir ayuda para coordinar la reparación de mis prendas.';
@@ -527,11 +532,9 @@ const sendToWhatsApp = () => {
   const lines = cart.value.map(
     e => `- ${e.qty}x ${e.item.name} (${e.item.tag}) -> $${(e.item.price * e.qty).toLocaleString('es-CL')}`
   );
-  const entrega = deliveryMethod.value === 'domicilio' ? 'Retiro a domicilio' : 'Dejar en tienda';
-  const tipo =
-    serviceType.value === 'estandar'
-      ? 'Envío directo (marcado en casa)'
-      : 'Asesoría / medición presencial';
+  const entrega = deliveryMethod.value === 'domicilio'
+    ? 'Retiro y despacho a domicilio (16:00 a 22:00 hrs)'
+    : 'Dejar en tienda';
 
   const message = [
     '¡Hola! Vengo de la plataforma y quiero coordinar un servicio:',
@@ -540,8 +543,9 @@ const sendToWhatsApp = () => {
     ...lines,
     '',
     `*LOGÍSTICA:* ${entrega}`,
-    `*TIPO DE ATENCIÓN:* ${tipo}`,
-    `*TOTAL ESTIMADO BASE:* $${cartTotal.value.toLocaleString('es-CL')}`
+    `*Subtotal:* $${cartTotal.value.toLocaleString('es-CL')}`,
+    `*Retiro/despacho:* $${deliveryCharge.value.toLocaleString('es-CL')}`,
+    `*Total estimado:* $${orderTotal.value.toLocaleString('es-CL')}`
   ].join('\n');
 
   window.open(
@@ -576,7 +580,7 @@ interface OrderPayload {
   source: 'atelier-catalogo';
   createdAt: string;
   deliveryMethod: 'domicilio' | 'tienda';
-  serviceType: 'estandar' | 'presencial';
+  deliveryCharge: number;
   items: Array<{
     id: string;
     name: string;
@@ -599,7 +603,7 @@ const buildOrderPayload = (): OrderPayload => ({
   source: 'atelier-catalogo',
   createdAt: new Date().toISOString(),
   deliveryMethod: deliveryMethod.value,
-  serviceType: serviceType.value,
+  deliveryCharge: deliveryCharge.value,
   items: cart.value.map(entry => ({
     id: entry.item.id,
     name: entry.item.name,
@@ -609,7 +613,7 @@ const buildOrderPayload = (): OrderPayload => ({
     quantity: entry.qty,
     subtotal: entry.item.price * entry.qty
   })),
-  total: cartTotal.value
+  total: orderTotal.value
 });
 
 window.buildOrderPayload = buildOrderPayload;

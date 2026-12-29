@@ -15,7 +15,7 @@ export const DEFAULT_FAQS: FaqItem[] = [
   {
     question: '¿Cómo funciona el retiro y la entrega a domicilio?',
     answer:
-      'Una vez coordinado el pedido por WhatsApp, agendamos un bloque horario. Retiramos tus prendas en la puerta de tu hogar o conserjería, van al taller de costura y te las devolvemos listas en la misma dirección.',
+      'Una vez coordinado el pedido por WhatsApp, agendamos el retiro y despacho entre 16:00 y 22:00 hrs. El servicio a domicilio tiene un recargo fijo de $2.500 CLP. Retiramos tus prendas en la puerta de tu hogar o conserjería, van al taller de costura y te las devolvemos listas en la misma dirección.',
     isOpen: false
   },
   {

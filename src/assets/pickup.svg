@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240">
+  <defs>
+    <linearGradient id="backdrop" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#f2eadf"/>
+      <stop offset="1" stop-color="#d9c8b3"/>
+    </linearGradient>
+    <linearGradient id="paper" x1="0" y1="0" x2="1" y2="0">
+      <stop stop-color="#c5ad91"/>
+      <stop offset=".52" stop-color="#e0ceb7"/>
+      <stop offset="1" stop-color="#b99f82"/>
+    </linearGradient>
+    <linearGradient id="linen" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#f7f3eb"/>
+      <stop offset="1" stop-color="#cbbba6"/>
+    </linearGradient>
+    <filter id="soft-shadow" x="-30%" y="-30%" width="160%" height="180%">
+      <feGaussianBlur stdDeviation="8"/>
+    </filter>
+  </defs>
+  <rect width="400" height="240" fill="url(#backdrop)"/>
+  <path d="M0 177c86-16 196-12 400 4v59H0z" fill="#d5c4af"/>
+  <ellipse cx="212" cy="204" rx="103" ry="15" fill="#67594b" opacity=".22" filter="url(#soft-shadow)"/>
+  <path d="M132 91c14-35 33-49 57-49s43 14 57 49" fill="none" stroke="#8a725b" stroke-width="7" stroke-linecap="round"/>
+  <path d="M117 84h144l-10 112H127z" fill="url(#paper)"/>
+  <path d="M117 84h144l-8 22H125z" fill="#b79d80" opacity=".72"/>
+  <path d="M142 87c8-20 21-31 38-31s30 11 38 31" fill="none" stroke="#e8dccb" stroke-width="5"/>
+  <path d="M147 87c-8 16-11 27-9 37 2 10 10 11 18 2l18-21 27 43c7 11 17 10 19-1 2-9-5-26-17-44l-9-15z" fill="url(#linen)"/>
+  <path d="M144 145c25 8 68 8 91-1" fill="none" stroke="#ad987e" stroke-width="2" opacity=".55"/>
+  <rect x="166" y="146" width="47" height="24" rx="1" fill="#e9dfd1" opacity=".9"/>
+  <path d="M174 154h31M174 160h22" stroke="#776657" stroke-width="1.5" opacity=".7"/>
+  <path d="M287 61c24 20 41 45 50 77M36 116c15-19 30-32 48-40" fill="none" stroke="#f8f3ec" stroke-width="22" opacity=".17"/>
+</svg>
